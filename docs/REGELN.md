@@ -100,6 +100,19 @@ TV-Bildschirmen (`screen-v2`, `screen2-v2`, `screen3-v2`) und der Vorschau im Di
 | S1-13 | Kurze Namen behalten die Schriftgröße aus dem Positions-Editor. |
 | – | Breite und Lage der Texte kommen weiter aus dem Positions-Editor. **06.11.2026 korrigiert** (mit Lukas): großer Freitag Text Breite 23,5 → 20, y 57 → 58,5, Größe 1,7 → 1,6 (lief über den Kasten). Rückweg: `update display_configs set config = jsonb_set(jsonb_set(jsonb_set(config,'{freitag,freitag,text,w}','23.5'),'{freitag,freitag,text,y}','57'),'{freitag,freitag,text,size}','1.7') where kunde_id='6544d8e6' and screen_id='screen1';` |
 
+## Angebote – Gratis-Zugabe (seit 17.12.2026 auf staging)
+
+Spalten `angebote.zugabe`, `angebote.zugabe_satz` (additiv, `supabase/angebote_zugabe.sql`, live angelegt).
+
+| Nr. | Regel |
+|---|---|
+| ZG-01 | Ohne Vorher-Preis und ohne Zugabe kein kleiner Kreis. |
+| ZG-02 | Zugabe (max. 30 Zeichen) → kleiner Kreis „gratis dazu“ + Text (bis 3 Zeilen, wird kleiner). Entweder Vorher-Preis oder Zugabe – das andere Feld ist gesperrt. |
+| ZG-03 | Satz unter dem Produktnamen wird vorgeschlagen („Pro kg gibt es 500 g Zaziki gratis dazu!“, folgt der Einheit), frei änderbar, leer = kein Satz. Eigener Satz bleibt beim Einheitenwechsel. |
+| ZG-04 | Gespeichert mit Bildern für TV/Feed/Story; Liste zeigt „+ 500 g Zaziki gratis“. |
+| ZG-05 | Bearbeiten lädt Zugabe und Satz wieder. |
+| ZG-06/07 | Wechsel zurück zum Vorher-Preis löscht Zugabe und Satz. |
+
 ## Vorlagen (eigene Hintergründe für Instagram/Druck) – seit 11.11.2026 auf staging
 
 Seite `modules/mittagstisch/vorlagen.html` (Übersicht → Bibliotheken → „Vorlagen (Hintergründe)“). Tabelle `mittag_vorlagen` (rein additiv, `supabase/mittag_vorlagen.sql`). Bilder liegen in `screen-assets/<kunde>/vorlagen/`.

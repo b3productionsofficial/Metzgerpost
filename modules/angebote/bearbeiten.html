@@ -74,6 +74,16 @@
             <span>Das war der niedrigste Preis der letzten 30 Tage (gesetzliche Pflicht bei Streichpreisen)</span>
           </label>
         </div>
+        <div class="ag-field" id="zugabe-feld">
+          <label for="zugabe">… oder Gratis-Zugabe (optional)</label>
+          <input id="zugabe" class="ag-input" maxlength="30" placeholder="z. B. 500 g Zaziki" autocomplete="off" style="max-width:360px" />
+          <span class="ag-hint" id="zugabe-hinweis">Steht im kleinen Kreis unter „gratis dazu“. Entweder Vorher-Preis oder Zugabe.</span>
+        </div>
+        <div class="ag-field" id="zugabe-satz-feld" hidden>
+          <label for="zugabe-satz">Satz unter dem Produktnamen</label>
+          <input id="zugabe-satz" class="ag-input" maxlength="80" autocomplete="off" />
+          <span class="ag-hint">Wird vorgeschlagen, kann frei geändert werden, z. B. „Ab 1 kg Leberkäse ein Glas Senf gratis!“. Leer lassen = kein Satz.</span>
+        </div>
       </section>
 
       <!-- 3 Zeitraum -->
@@ -166,7 +176,7 @@
   let vorlage = null, produkte = [], format = 'tv', dirty = false, speichert = false
   const st = {
     id: null, produkt_id: null, titel: '', bild_url: null, preis: '', einheit: 'kg',
-    streichpreis: '', bestaetigt: false, von: '', bis: '', screens: ['screen3'], status: 'aktiv',
+    streichpreis: '', bestaetigt: false, zugabe: '', zugabe_satz: null, von: '', bis: '', screens: ['screen3'], status: 'aktiv',
     alt: {} // vorherige Render-URLs (zum Aufräumen)
   }
 
@@ -182,9 +192,24 @@
       preis: A.parsePreis(st.preis),
       einheit: st.einheit,
       streichpreis: Number.isNaN(sp) ? null : sp,
+      zugabe: sp !== null && !Number.isNaN(sp) ? '' : st.zugabe.trim(), zugabe_satz: satzAktuell(),
       gueltig_von: st.von, gueltig_bis: st.bis,
       bild_url: st.bild_url
     }
+  }
+  // Satz zur Zugabe: eigener Text, sonst Vorschlag aus Zugabe + Einheit
+  function satzAktuell() {
+    if (!st.zugabe.trim()) return null
+    return st.zugabe_satz !== null ? st.zugabe_satz : R.zugabeVorschlag(st.zugabe, st.einheit)
+  }
+  function zeigeZugabe() {
+    const hatStreich = !!$('streichpreis').value.trim(), hatZugabe = !!st.zugabe.trim()
+    $('zugabe').disabled = hatStreich
+    $('streichpreis').disabled = hatZugabe
+    $('zugabe-hinweis').textContent = hatStreich ? 'Nicht möglich, solange ein Vorher-Preis eingetragen ist (beides passt nicht in den Kreis).'
+      : 'Steht im kleinen Kreis unter „gratis dazu“. Entweder Vorher-Preis oder Zugabe.'
+    $('zugabe-satz-feld').hidden = !hatZugabe
+    if (hatZugabe && document.activeElement !== $('zugabe-satz')) $('zugabe-satz').value = satzAktuell() || ''
   }
   function markiereDirty() {
     dirty = true
@@ -283,6 +308,8 @@
     $('streichpreis').value = st.streichpreis === '' || st.streichpreis === null ? '' : R.formatPreis(st.streichpreis)
     $('bestaetigt').checked = !!st.bestaetigt
     $('bestaetigt-zeile').hidden = !$('streichpreis').value.trim()
+    $('zugabe').value = st.zugabe || ''
+    zeigeZugabe()
     setSeg($('einheit'), st.einheit)
     $('von').value = st.von; $('bis').value = st.bis
     document.querySelectorAll('[data-screen]').forEach(c => { c.checked = st.screens.includes(c.dataset.screen) })
@@ -301,6 +328,7 @@
     if (sp !== null && !Number.isNaN(sp)) {
       if (!st.bestaetigt) f.push('Bei einem Streichpreis bitte bestätigen, dass er der niedrigste Preis der letzten 30 Tage war.')
       if (p && sp <= p) f.push('Der Vorher-Preis muss höher sein als der Angebotspreis.')
+      if (st.zugabe.trim()) f.push('Bitte entweder einen Vorher-Preis oder eine Zugabe angeben, nicht beides.')
     }
     if (!st.von || !st.bis) f.push('Bitte einen Zeitraum wählen.')
     else if (st.bis < st.von) f.push('„bis“ liegt vor „von“.')
@@ -335,6 +363,7 @@
         produkt_id: st.produkt_id, titel: st.titel.trim(), bild_url: st.bild_url,
         preis: A.parsePreis(st.preis), einheit: st.einheit,
         streichpreis: sp, streichpreis_bestaetigt: sp !== null && st.bestaetigt,
+        zugabe: st.zugabe.trim() || null, zugabe_satz: st.zugabe.trim() ? satzAktuell() : null,
         gueltig_von: st.von, gueltig_bis: st.bis, screens: st.screens,
         status: alsEntwurf ? 'entwurf' : 'aktiv',
         render_tv_url: urls.tv, render_feed_url: urls.feed, render_story_url: urls.story
@@ -401,12 +430,14 @@
     $('streichpreis').addEventListener('input', e => {
       st.streichpreis = e.target.value
       $('bestaetigt-zeile').hidden = !e.target.value.trim()
-      markiereDirty(); vorschau()
+      zeigeZugabe(); markiereDirty(); vorschau()
     })
+    $('zugabe').addEventListener('input', e => { st.zugabe = e.target.value; zeigeZugabe(); markiereDirty(); vorschau() })
+    $('zugabe-satz').addEventListener('input', e => { st.zugabe_satz = e.target.value; markiereDirty(); vorschau() })
     $('bestaetigt').addEventListener('change', e => { st.bestaetigt = e.target.checked; markiereDirty() })
     $('einheit').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return
-      st.einheit = b.dataset.wert; setSeg($('einheit'), st.einheit); markiereDirty(); vorschau()
+      st.einheit = b.dataset.wert; setSeg($('einheit'), st.einheit); zeigeZugabe(); markiereDirty(); vorschau()
     })
     $('zeit-chips').addEventListener('click', e => {
       const b = e.target.closest('.ag-chip'); if (!b) return
@@ -476,7 +507,7 @@
         Object.assign(st, {
           id: id ? a.id : null, produkt_id: a.produkt_id, titel: a.titel, bild_url: a.bild_url,
           preis: a.preis, einheit: a.einheit || 'kg', streichpreis: a.streichpreis ?? '',
-          bestaetigt: !!a.streichpreis_bestaetigt, von: a.gueltig_von, bis: a.gueltig_bis,
+          bestaetigt: !!a.streichpreis_bestaetigt, zugabe: a.zugabe || '', zugabe_satz: a.zugabe ? (a.zugabe_satz ?? '') : null, von: a.gueltig_von, bis: a.gueltig_bis,
           screens: a.screens && a.screens.length ? a.screens : ['screen3'], status: a.status
         })
         if (id) {

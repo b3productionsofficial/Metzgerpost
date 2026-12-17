@@ -204,11 +204,49 @@
     }
   }
 
+  // Satz unter dem Produktnamen: „Pro kg gibt es 500 g Zaziki gratis dazu!“
+  function zugabeSatz(angebot) {
+    const z = angebot.zugabe && String(angebot.zugabe).trim()
+    if (!z || formatPreis(angebot.streichpreis)) return ''
+    // eigener Satz hat Vorrang (leer = kein Satz); ohne Angabe wird er vorgeschlagen
+    if (angebot.zugabe_satz !== undefined && angebot.zugabe_satz !== null) return String(angebot.zugabe_satz).trim()
+    return zugabeVorschlag(z, angebot.einheit)
+  }
+  function zugabeVorschlag(zugabe, einheit) {
+    return 'Pro ' + (EINHEITEN[einheit] || 'kg') + ' gibt es ' + String(zugabe).trim() + ' gratis dazu!'
+  }
+
+  // Kleiner Kreis mit Zugabe: oben „gratis dazu“, darunter der Text (max. 3 Zeilen), als Block mittig im Kreis
+  function zugabeKreis(ctx, L, F, S, text) {
+    const k = L.kleinerKreis
+    kreis(ctx, L.kleinerSchatten, F.schatten, L.kleinerSchatten.deckkraft)
+    kreis(ctx, k, F.kreis)
+    const label = 'gratis dazu'
+    const gl = L.statt.groesse
+    const maxW = k.d * 0.74
+    let g = Math.round(L.alterPreis.groesse * 0.8), zeilen
+    for (; g >= 16; g -= 2) {
+      ctx.font = font(800, g, S.preis)
+      zeilen = umbrechen(ctx, text, maxW)
+      const breit = Math.max(...zeilen.map(z => ctx.measureText(z).width))
+      // Zeilen müssen in den Kreis passen: weiter außen ist er schmaler
+      const hoehe = gl * 1.25 + zeilen.length * g * 1.08
+      if (zeilen.length <= 3 && breit <= maxW && hoehe <= k.d * 0.72) break
+    }
+    const zh = g * 1.08
+    const hoehe = gl * 1.25 + zeilen.length * zh
+    let y = k.y + k.d / 2 - hoehe / 2
+    textZentriert(ctx, label, { x: k.x, y: y, w: k.d }, 700, gl, S.preis, F.weiss)
+    y += gl * 1.25
+    zeilen.forEach(z => { textZentriert(ctx, z, { x: k.x, y: y, w: k.d }, 800, g, S.preis, F.dunkelgruen); y += zh })
+  }
+
   /* ── Hauptfunktion ──
      canvas:  HTMLCanvasElement
      vorlage: geparste preis-angebot.json
      format:  'tv' | 'feed' | 'story'
-     angebot: { titel, preis, einheit, streichpreis, gueltig_von, gueltig_bis, bild_url }
+     angebot: { titel, preis, einheit, streichpreis, zugabe, zugabe_satz, gueltig_von, gueltig_bis, bild_url }
+              (zugabe nur ohne Streichpreis: kleiner Kreis „gratis dazu“ + Satz unter dem Namen)
      basis:   URL-Ordner der Vorlage (für den Hintergrund), z. B. 'vorlagen/sorgundseitz/' */
   async function render(canvas, vorlage, format, angebot, basis) {
     const L = vorlage.formate[format]
@@ -256,12 +294,25 @@
       const g = passendeGroesse(ctx, altText, L.alterPreis.gewicht, L.alterPreis.groesse, S.preis, L.alterPreis.maxW, 20)
       textZentriert(ctx, altText, { x: L.alterPreis.x, y: L.alterPreis.y + (L.alterPreis.groesse - g) / 2, w: L.alterPreis.w },
         L.alterPreis.gewicht, g, S.preis, F.dunkelgruen, true)
+    } else if (angebot.zugabe && String(angebot.zugabe).trim()) {
+      // 4b. Statt Streichpreis: Zugabe („gratis dazu“ + z. B. „500 g Zaziki“), im selben kleinen Kreis
+      zugabeKreis(ctx, L, F, S, String(angebot.zugabe).trim())
     }
 
     // 5. Produktname + Zeitraum
     const zr = formatZeitraum(angebot.gueltig_von, angebot.gueltig_bis)
-    const reserve = zr ? (L.zeitraum.abstand || 0) + L.zeitraum.groesse * (L.zeitraum.zeilenhoehe || 1.4) : 0
-    const nameEnde = textBlock(ctx, angebot.titel || '', L.name, S.text, F.text, reserve)
+    const hw = zugabeSatz(angebot)
+    const zeileZ = L.zeitraum.groesse * (L.zeitraum.zeilenhoehe || 1.4)
+    const reserve = (zr ? (L.zeitraum.abstand || 0) + zeileZ : 0) + (hw ? (L.zeitraum.abstand || 0) + zeileZ : 0)
+    let nameEnde = textBlock(ctx, angebot.titel || '', L.name, S.text, F.text, reserve)
+    if (hw) {
+      // Satz zur Zugabe, z. B. „Pro kg gibt es 500 g Zaziki gratis dazu!“ – eine Zeile, notfalls kleiner
+      nameEnde = textBlock(ctx, hw, {
+        x: L.zeitraum.x, y: nameEnde + (L.zeitraum.abstand || 0), w: L.zeitraum.w,
+        groesse: L.zeitraum.groesse, zeilenhoehe: L.zeitraum.zeilenhoehe,
+        maxZeilen: 1, minGroesse: Math.round(L.zeitraum.groesse * 0.6)
+      }, S.text, F.weiss)
+    }
     if (zr) {
       textBlock(ctx, zr, {
         x: L.zeitraum.x, y: nameEnde + (L.zeitraum.abstand || 0), w: L.zeitraum.w,
@@ -276,5 +327,5 @@
     return new Promise(resolve => canvas.toBlob(resolve, typ || 'image/jpeg', qualitaet || 0.95))
   }
 
-  window.MPAngebotRenderer = { render, alsBlob, formatPreis, formatZeitraum, einheitText, parseDatum, ladeBild }
+  window.MPAngebotRenderer = { render, zugabeVorschlag, alsBlob, formatPreis, formatZeitraum, einheitText, parseDatum, ladeBild }
 })()

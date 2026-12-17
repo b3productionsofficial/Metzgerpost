@@ -136,6 +136,16 @@ PRUEFUNGEN = {
     ('VL-09', 'alte Admin-Seite nur für Admins', r'OK     VL-09'),
     ('VL', 'keine JS-Fehler', r'OK     VL-00'),
   ]),
+  'zugabe': (['python3', 'tests/regeln/zugabe_test.py'], [
+    ('ZG-01', 'ohne Zugabe kein kleiner Kreis', r'OK     ZG-01'),
+    ('ZG-02', 'Zugabe im Kreis + Satz vorgeschlagen, Streichpreis gesperrt', r'OK     ZG-02'),
+    ('ZG-03', 'Vorschlag folgt Einheit, eigener Satz bleibt', r'OK     ZG-03'),
+    ('ZG-04', 'Zugabe gespeichert + in der Liste', r'OK     ZG-04'),
+    ('ZG-05', 'Bearbeiten lädt Zugabe wieder', r'OK     ZG-05'),
+    ('ZG-06', 'Wechsel zurück zu Streichpreis', r'OK     ZG-06'),
+    ('ZG-07', 'Zugabe sauber gelöscht', r'OK     ZG-07'),
+    ('ZG', 'keine JS-Fehler', r'OK     ZG-00'),
+  ]),
 }
 CWD = {'screen3': os.path.join(REPO, 'tests', 'angebote'), 'angebote_render': os.path.join(REPO, 'tests', 'angebote'),
        'angebote_ui': os.path.join(REPO, 'tests', 'angebote')}

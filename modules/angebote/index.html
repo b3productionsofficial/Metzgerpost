@@ -91,7 +91,8 @@
       const kat = A.kategorie(a)
       const [cls, txt] = STATUS[kat](a)
       const preis = a.preis !== null ? R.formatPreis(a.preis) + ' € pro ' + A.einheitLang(a.einheit) : 'kein Preis'
-      const alt = a.streichpreis !== null ? ` · <span class="ag-strike">${R.formatPreis(a.streichpreis)} €</span>` : ''
+      const alt = a.streichpreis !== null ? ` · <span class="ag-strike">${R.formatPreis(a.streichpreis)} €</span>`
+        : a.zugabe ? ` · + ${A.esc(a.zugabe)} gratis` : ''
       const bild = a.render_tv_url || a.bild_url
       const screens = (a.screens || []).map(s => s.replace('screen', 'Screen ')).join(', ') || 'kein Bildschirm'
       const kw = A.kalenderwoche(a.gueltig_von)

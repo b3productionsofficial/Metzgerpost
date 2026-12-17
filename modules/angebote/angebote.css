@@ -158,3 +158,6 @@
   .ag-head h1 { font-size: 24px; }
   .ag-item-bild { width: 100%; }
 }
+
+/* hidden-Attribut muss display:flex von .ag-field schlagen */
+.ag-field[hidden], .ag-check[hidden] { display: none !important; }

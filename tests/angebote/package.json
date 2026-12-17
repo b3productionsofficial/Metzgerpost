@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@fontsource/ibm-plex-serif": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@fontsource/raleway": "^5.3.1"
+  }
+}

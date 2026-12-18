@@ -166,7 +166,7 @@
     ctx.textAlign = 'left'
     // Canva setzt die erste Zeile mit halbem Zeilenabstand oben
     const oben = (lh - g) / 2
-    zeilen.forEach((z, i) => ctx.fillText(z, box.x, box.y + oben + i * lh))
+    if (!box.messen) zeilen.forEach((z, i) => ctx.fillText(z, box.x, box.y + oben + i * lh))
     ctx.restore()
     return box.y + zeilen.length * lh
   }
@@ -303,24 +303,44 @@
     const zr = formatZeitraum(angebot.gueltig_von, angebot.gueltig_bis)
     const hw = zugabeSatz(angebot)
     const zeileZ = L.zeitraum.groesse * (L.zeitraum.zeilenhoehe || 1.4)
-    const reserve = (zr ? (L.zeitraum.abstand || 0) + zeileZ : 0) + (hw ? (L.zeitraum.abstand || 0) + zeileZ : 0)
-    let nameEnde = textBlock(ctx, angebot.titel || '', L.name, S.text, F.text, reserve)
-    if (hw) {
-      // Satz zur Zugabe, z. B. „Pro kg gibt es 500 g Zaziki gratis dazu!“ – eine Zeile, notfalls kleiner
-      nameEnde = textBlock(ctx, hw, {
-        x: L.zeitraum.x, y: nameEnde + (L.zeitraum.abstand || 0), w: L.zeitraum.w,
-        groesse: L.zeitraum.groesse, zeilenhoehe: L.zeitraum.zeilenhoehe,
-        maxZeilen: 1, minGroesse: Math.round(L.zeitraum.groesse * 0.6)
+    if (!hw) {
+      // ohne Zugabe: unverändert wie bisher
+      const reserve = zr ? (L.zeitraum.abstand || 0) + zeileZ : 0
+      const nameEnde = textBlock(ctx, angebot.titel || '', L.name, S.text, F.text, reserve)
+      if (zr) zeitraumZeile(ctx, L, S, F, zr, nameEnde, 1, false)
+      return canvas
+    }
+    // mit Zugabe: Name, Satz (1–2 Zeilen) und Zeitraum gemeinsam verkleinern, bis alles über maxUnten endet
+    const maxUnten = L.name.maxUnten || L.hoehe
+    const block = (k, messen) => {
+      const ab = (L.zeitraum.abstand || 0) * k
+      const zG = L.zeitraum.groesse * k
+      ctx.font = font(700, Math.round(zG * 0.8), S.text)
+      const hwZeilen = ctx.measureText(hw).width <= L.zeitraum.w ? 1 : 2
+      const reserve = ab + hwZeilen * zG * (L.zeitraum.zeilenhoehe || 1.4) + (zr ? ab + zG * (L.zeitraum.zeilenhoehe || 1.4) : 0)
+      let y = textBlock(ctx, angebot.titel || '', Object.assign({}, L.name, {
+        groesse: L.name.groesse * k, einzeiligMin: L.name.einzeiligMin && L.name.einzeiligMin * k,
+        minGroesse: (L.name.minGroesse || 24) * k, messen }), S.text, F.text, reserve)
+      // Satz, z. B. „Pro kg gibt es 500 g Zaziki gratis dazu! Nur solange der Vorrat reicht.“
+      y = textBlock(ctx, hw, {
+        x: L.zeitraum.x, y: y + ab, w: L.zeitraum.w, groesse: zG, zeilenhoehe: L.zeitraum.zeilenhoehe,
+        einzeiligMin: Math.round(zG * 0.8), maxZeilen: 2, minGroesse: Math.round(zG * 0.7), messen
       }, S.text, F.weiss)
+      if (zr) y = zeitraumZeile(ctx, L, S, F, zr, y, k, messen)
+      return y
     }
-    if (zr) {
-      textBlock(ctx, zr, {
-        x: L.zeitraum.x, y: nameEnde + (L.zeitraum.abstand || 0), w: L.zeitraum.w,
-        groesse: L.zeitraum.groesse, zeilenhoehe: L.zeitraum.zeilenhoehe,
-        maxZeilen: L.zeitraum.maxZeilen || 1, minGroesse: Math.round(L.zeitraum.groesse * 0.75)
-      }, S.text, F.text)
-    }
+    let k = 1
+    while (k > 0.6 && block(k, true) > maxUnten) k -= 0.05
+    block(k, false)
     return canvas
+  }
+
+  function zeitraumZeile(ctx, L, S, F, zr, nachY, k, messen) {
+    return textBlock(ctx, zr, {
+      x: L.zeitraum.x, y: nachY + (L.zeitraum.abstand || 0) * k, w: L.zeitraum.w,
+      groesse: L.zeitraum.groesse * k, zeilenhoehe: L.zeitraum.zeilenhoehe,
+      maxZeilen: L.zeitraum.maxZeilen || 1, minGroesse: Math.round(L.zeitraum.groesse * 0.75 * k), messen
+    }, S.text, F.text)
   }
 
   function alsBlob(canvas, typ, qualitaet) {

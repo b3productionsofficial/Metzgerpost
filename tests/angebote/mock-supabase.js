@@ -7,7 +7,8 @@
   function uuid(){return 'm'+Math.random().toString(16).slice(2)+Date.now().toString(16)}
   class Q{
     constructor(t){this.t=t;this.f=[];this.o=[];this.op='select';this.payload=null;this.one=false;this.maybe=false;this.lim=null}
-    select(){if(this.op==='select')this.op='select';this.ret=true;return this}
+    // Spaltenliste wie bei Supabase beachten: nur angefragte Felder zurückgeben (fehlende Felder fallen sonst im Test nicht auf)
+    select(c){if(typeof c==='string'&&c.trim()&&c.trim()!=='*'&&!/[(*]/.test(c))this.cols=c.split(',').map(x=>x.trim()).filter(Boolean);this.ret=true;return this}
     eq(k,v){this.f.push(r=>String(r[k])===String(v));return this}
     lte(k,v){this.f.push(r=>r[k]<=v);return this}
     in(k,arr){this.f.push(r=>arr.map(String).includes(String(r[k])));return this}
@@ -39,6 +40,7 @@
       else{out=rows.filter(match);for(const [k,d] of this.o.slice().reverse())out.sort((a,b)=>(a[k]>b[k]?1:a[k]<b[k]?-1:0)*d);if(this.lim)out=out.slice(0,this.lim)}
       save(db)
       out=JSON.parse(JSON.stringify(out))
+      if(this.cols)out=out.map(r=>{const o={};this.cols.forEach(k=>{if(k in r)o[k]=r[k]});return o})
       if(this.one)return {data:out[0]||null,error:out[0]?null:{message:'not found'}}
       if(this.maybe)return {data:out[0]||null,error:null}
       return {data:out,error:null}

@@ -256,7 +256,7 @@
   function holeAngebote (sb, screen) {
     var h = heuteIso()
     return Promise.resolve(sb.from('angebote')
-      .select('id,titel,render_tv_url,gueltig_von,gueltig_bis,updated_at')
+      .select('id,titel,status,screens,render_tv_url,gueltig_von,gueltig_bis,updated_at')
       .eq('kunde_id', KUNDE_ID).eq('status', 'aktiv')
       .contains('screens', [screen])
       .lte('gueltig_von', h).gte('gueltig_bis', h)

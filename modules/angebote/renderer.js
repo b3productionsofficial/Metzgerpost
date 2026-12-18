@@ -117,15 +117,18 @@
 
   // Zeilenumbruch nach Wörtern; liefert Zeilen
   function umbrechen(ctx, text, maxW) {
-    const woerter = String(text).trim().split(/\s+/)
+    // eigener Zeilenumbruch (Enter) wird übernommen, danach automatisch nach Breite
     const zeilen = []
-    let zeile = ''
-    for (const w of woerter) {
-      const test = zeile ? zeile + ' ' + w : w
-      if (ctx.measureText(test).width <= maxW || !zeile) zeile = test
-      else { zeilen.push(zeile); zeile = w }
+    for (const absatz of String(text).trim().split(/\n+/)) {
+      let zeile = ''
+      for (const w of absatz.trim().split(/\s+/)) {
+        if (!w) continue
+        const test = zeile ? zeile + ' ' + w : w
+        if (ctx.measureText(test).width <= maxW || !zeile) zeile = test
+        else { zeilen.push(zeile); zeile = w }
+      }
+      if (zeile) zeilen.push(zeile)
     }
-    if (zeile) zeilen.push(zeile)
     return zeilen
   }
 
@@ -138,7 +141,7 @@
     const zh = box.zeilenhoehe || 1.4
     let zeilen
     // Zuerst versuchen, den Text einzeilig zu halten (bis box.einzeiligMin), erst dann umbrechen
-    if (box.einzeiligMin) {
+    if (box.einzeiligMin && !/\n/.test(String(text).trim())) {
       for (let e = box.groesse; e >= box.einzeiligMin; e -= 2) {
         ctx.font = font(700, e, familie)
         if (ctx.measureText(String(text).trim()).width <= box.w) { g = e; zeilen = [String(text).trim()]; break }
@@ -316,7 +319,7 @@
       const ab = (L.zeitraum.abstand || 0) * k
       const zG = L.zeitraum.groesse * k
       ctx.font = font(700, Math.round(zG * 0.8), S.text)
-      const hwZeilen = ctx.measureText(hw).width <= L.zeitraum.w ? 1 : 2
+      const hwZeilen = !/\n/.test(hw) && ctx.measureText(hw).width <= L.zeitraum.w ? 1 : 2
       const reserve = ab + hwZeilen * zG * (L.zeitraum.zeilenhoehe || 1.4) + (zr ? ab + zG * (L.zeitraum.zeilenhoehe || 1.4) : 0)
       let y = textBlock(ctx, angebot.titel || '', Object.assign({}, L.name, {
         groesse: L.name.groesse * k, einzeiligMin: L.name.einzeiligMin && L.name.einzeiligMin * k,

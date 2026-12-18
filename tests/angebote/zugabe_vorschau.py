@@ -2,7 +2,7 @@
 import base64, json, os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'render_tests.py')).read().split('CASES=')[0])
 FAELLE = [
-  {'name': 'zugabe_gyros', 'angebot': {'titel': 'Gyros mit Zaziki', 'preis': 15.4, 'einheit': 'kg', 'zugabe': '500 g Zaziki', 'zugabe_satz': 'Pro kg gibt es 500 g Zaziki gratis dazu! Nur solange der Vorrat reicht.',
+  {'name': 'zugabe_gyros', 'angebot': {'titel': 'Gyros mit Zaziki', 'preis': 15.4, 'einheit': 'kg', 'zugabe': '500 g Zaziki', 'zugabe_satz': 'Pro kg gibt es 500 g Zaziki gratis dazu!\nNur solange der Vorrat reicht.',
     'gueltig_von': '2026-12-21', 'gueltig_bis': '2026-12-24', 'bild_url': '/modules/mittagstisch/Gerichte/gyros.jpg'}},
   {'name': 'zugabe_lang', 'angebot': {'titel': 'Leberkäse', 'preis': 1.99, 'einheit': '100g', 'zugabe': 'je kg ein Glas süßer Senf',
     'gueltig_von': '2026-12-21', 'gueltig_bis': '2026-12-24', 'bild_url': '/modules/angebote/produktbilder/sorgundseitz/rinderleber.jpg'}},

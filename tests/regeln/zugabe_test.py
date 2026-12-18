@@ -33,6 +33,13 @@ with sync_playwright() as pw:
     pruefe('ZG-03', s2 == 'Pro 100 g gibt es 500 g Zaziki gratis dazu!' and s3 == 'Ab 1 kg gibt es 500 g Zaziki gratis!',
            'Vorschlag folgt der Einheit, eigener Satz bleibt erhalten')
 
+    # Enter = eigener Zeilenumbruch (max. einer)
+    pg.fill('#zugabe-satz', ''); pg.click('#zugabe-satz')
+    pg.keyboard.type('Pro kg 500 g Zaziki gratis!'); pg.keyboard.press('Enter'); pg.keyboard.type('Nur solange der Vorrat reicht.')
+    pg.keyboard.press('Enter'); pg.keyboard.type('X'); pg.wait_for_timeout(800)
+    umb = pg.input_value('#zugabe-satz')
+    pruefe('ZG-08', umb == 'Pro kg 500 g Zaziki gratis!\nNur solange der Vorrat reicht. X', 'Enter bricht in die 2. Zeile um, ein 3. Umbruch wird verhindert: ' + repr(umb))
+    pg.fill('#zugabe-satz', 'Ab 1 kg gibt es 500 g Zaziki gratis!')
     pg.click('#zeit-chips >> text=Nächste Woche')
     with pg.expect_navigation(timeout=20000): pg.click('#btn-speichern')
     pg.wait_for_selector('.ag-item'); pg.wait_for_timeout(400)

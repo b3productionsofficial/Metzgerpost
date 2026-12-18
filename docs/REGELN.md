@@ -108,9 +108,10 @@ Spalten `angebote.zugabe`, `angebote.zugabe_satz` (additiv, `supabase/angebote_z
 |---|---|
 | ZG-01 | Ohne Vorher-Preis und ohne Zugabe kein kleiner Kreis. |
 | ZG-02 | Zugabe (max. 30 Zeichen) → kleiner Kreis „gratis dazu“ + Text (bis 3 Zeilen, wird kleiner). Entweder Vorher-Preis oder Zugabe – das andere Feld ist gesperrt. |
-| ZG-03 | Satz unter dem Produktnamen (bis 120 Zeichen, max. 2 Zeilen; Name, Satz und Zeitraum werden gemeinsam verkleinert, bis alles passt) wird vorgeschlagen („Pro kg gibt es 500 g Zaziki gratis dazu!“, folgt der Einheit), frei änderbar, leer = kein Satz. Eigener Satz bleibt beim Einheitenwechsel. |
+| ZG-03 | Satz unter dem Produktnamen (bis 120 Zeichen, max. 2 Zeilen; Name, Satz und Zeitraum werden gemeinsam verkleinert, bis alles passt; Enter = eigener Umbruch, max. einer) wird vorgeschlagen („Pro kg gibt es 500 g Zaziki gratis dazu!“, folgt der Einheit), frei änderbar, leer = kein Satz. Eigener Satz bleibt beim Einheitenwechsel. |
 | ZG-04 | Gespeichert mit Bildern für TV/Feed/Story; Liste zeigt „+ 500 g Zaziki gratis“. |
 | ZG-05 | Bearbeiten lädt Zugabe und Satz wieder. |
+| ZG-08 | Enter im Satz-Feld bricht in die 2. Zeile um; ein weiterer Umbruch wird zu einem Leerzeichen. |
 | ZG-06/07 | Wechsel zurück zum Vorher-Preis löscht Zugabe und Satz. |
 
 ## Vorlagen (eigene Hintergründe für Instagram/Druck) – seit 11.11.2026 auf staging

@@ -144,6 +144,7 @@ PRUEFUNGEN = {
     ('ZG-05', 'Bearbeiten lädt Zugabe wieder', r'OK     ZG-05'),
     ('ZG-06', 'Wechsel zurück zu Streichpreis', r'OK     ZG-06'),
     ('ZG-07', 'Zugabe sauber gelöscht', r'OK     ZG-07'),
+    ('ZG-08', 'Enter = eigene 2. Zeile im Satz', r'OK     ZG-08'),
     ('ZG', 'keine JS-Fehler', r'OK     ZG-00'),
   ]),
 }

@@ -60,6 +60,15 @@
     lines.forEach(function (entry, index) { ctx.fillText(entry, x, y + index * lineHeight) })
   }
 
+  function zeilenZahl (ctx, text, maxWidth) {
+    var words = String(text || '').split(' '), line = '', n = 1
+    for (var i = 0; i < words.length; i++) {
+      var testLine = line + words[i] + ' '
+      if (ctx.measureText(testLine).width > maxWidth && i > 0) { n++; line = words[i] + ' ' } else line = testLine
+    }
+    return n
+  }
+
   function drawImageCover (ctx, img, cx, cy, radius) {
     var diameter = radius * 2
     var imgRatio = img.width / img.height
@@ -82,8 +91,15 @@
 
       ctx.textAlign = 'center'
       ctx.fillStyle = '#2f2f2f'
-      ctx.font = '500 ' + config.textFontSize + "px 'Raleway', Arial, sans-serif"
-      drawWrappedText(ctx, meal.text, config.textX, config.textY, config.textMaxWidth, config.textLineHeight)
+      // Text darf nicht in den Preis laufen: zu viele Zeilen → etwas kleiner (bis 75 %)
+      var groesse = config.textFontSize, zeilenH = config.textLineHeight
+      var platz = config.priceY > config.textY ? config.priceY - config.priceFontSize * 1.5 - config.textY : 0
+      for (var s = 1; s >= 0.75; s -= 0.05) {
+        groesse = config.textFontSize * s; zeilenH = config.textLineHeight * s
+        ctx.font = '500 ' + groesse + "px 'Raleway', Arial, sans-serif"
+        if (!platz || (zeilenZahl(ctx, meal.text, config.textMaxWidth) - 1) * zeilenH + groesse * 0.25 <= platz) break
+      }
+      drawWrappedText(ctx, meal.text, config.textX, config.textY, config.textMaxWidth, zeilenH)
 
       ctx.textAlign = 'center'
       ctx.fillStyle = config.priceColor || '#2f2f2f'

@@ -153,13 +153,13 @@ const kundenLayouts = {
           meals: {
             dienstag: {
               imageX: 477, imageY: 540, imageRadius: 145,
-              textX: 475, textY: 880, textMaxWidth: 600, textLineHeight: 54,
+              textX: 475, textY: 860, textMaxWidth: 600, textLineHeight: 54,
               priceX: 475, priceY: 1120, priceColor: "#ffffff",
               textFontSize: 56, priceFontSize: 60
             },
             mittwoch: {
               imageX: 1310, imageY: 540, imageRadius: 145,
-              textX: 1310, textY: 880, textMaxWidth: 600, textLineHeight: 54,
+              textX: 1310, textY: 860, textMaxWidth: 600, textLineHeight: 54,
               priceX: 1315, priceY: 1120, priceColor: "#2f2f2f",
               textFontSize: 56, priceFontSize: 60
             },
@@ -183,13 +183,13 @@ const kundenLayouts = {
           meals: {
             dienstag: {
               imageX: 2184, imageY: 530, imageRadius: 145,
-              textX: 2180, textY: 880, textMaxWidth: 600, textLineHeight: 54,
+              textX: 2180, textY: 860, textMaxWidth: 600, textLineHeight: 54,
               priceX: 2180, priceY: 1125, priceColor: "#ffffff",
               textFontSize: 56, priceFontSize: 60
             },
             mittwoch: {
               imageX: 3007, imageY: 540, imageRadius: 145,
-              textX: 3015, textY: 880, textMaxWidth: 600, textLineHeight: 54,
+              textX: 3015, textY: 860, textMaxWidth: 600, textLineHeight: 54,
               priceX: 3020, priceY: 1125, priceColor: "#2f2f2f",
               textFontSize: 56, priceFontSize: 60
             },
